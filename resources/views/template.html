@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Klaim INACBG — Konsep Split Workspace</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'canvas': '#F7F8FA',
+                        'card': '#FFFFFF',
+                        'ink': '#111827',
+                        'muted': '#525B66',
+                        'border-soft': '#E6E9EF',
+                        'accent': '#CF3D59',
+                        'accent-soft': '#F4728A',
+                        'blush': '#FCEBEF',
+                        'on-blush': '#7A1D32',
+                        'ice-mint': '#F3EFF1',
+                        'on-ice-mint': '#3B2832',
+                        'bar-neutral': '#E6DCE1',
+                        'plum-dark': '#5E4B52'
+                    },
+                    fontFamily: {
+                        'sans': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Source Code Pro"', 'monospace']
+                    },
+                    borderRadius: {
+                        'xl': '16px',
+                        '2xl': '20px',
+                        'full': '9999px'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-canvas text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Top Control Bar (Floating Card with Margin & Radius) -->
+        <div class="w-full max-w-7xl mx-auto px-6 lg:px-8 pt-6 lg:pt-8">
+            <section aria-label="Kontrol dan Filter Data"
+                class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+                <!-- Row 1: Brand + Primary Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAK0AAACxCAYAAAC2uz2jAAAABHNCSVQICAgIfAhkiAAAAMF6VFh0UmF3IHByb2ZpbGUgdHlwZSBBUFAxAAAYlX1PQQ4CMQi89xX7hClQtn1O1dVsYtT4/4M0pbprjEMKhQwMhMtyW57rcXo87+f1uoSpgYAgRQpVABkdDERCbNF8h0eO9rMmzJ5Tj1ryDNnwKnZIxlDWONvrDc2VPkeGLJOZzaj4pY225Eajnsa++/ph8NMX33ciVGk3kNfzuNuhiYVVo+3LzEqWgbOKkuXZcvw3F+m69LkvERfOXtvfHd99hvACXfJWkvatpQkAAAYqaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA1LjUuMCI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bXA6Q3JlYXRvclRvb2w9IkFkb2JlIFBob3Rvc2hvcCAyNC4wIChXaW5kb3dzKSIgeG1wOkNyZWF0ZURhdGU9IjIwMjQtMDEtMDJUMDk6MTQ6NDQrMDc6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDI0LTAyLTAxVDEwOjMzOjU0KzA3OjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDI0LTAyLTAxVDEwOjMzOjU0KzA3OjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoyMzRmNjNkMi00NTNjLTBiNDYtYTg4YS04NzYyODI0MDNjYmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkMzdmZmZmZC02M2QxLThiNDYtYjI4Zi00YzVkN2U2ZDY1NWEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo2ZDgxYTBmYS1kZGI3LTY1NGItYjJmMy1iZDMwOWVkNzkxMjgiPiA8cGhvdG9zaG9wOkRvY3VtZW50QW5jZXN0b3JzPiA8cmRmOkJhZz4gPHJkZjpsaT54bXAuZGlkOmE4NThlYWYyLWMxNTQtM2I0OS04MWY2LTUxOTI5Njc0ZDI4ZTwvcmRmOmxpPiA8L3JkZjpCYWc+IDwvcGhvdG9zaG9wOkRvY3VtZW50QW5jZXN0b3JzPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjZkODFhMGZhLWRkYjctNjU0Yi1iMmYzLWJkMzA5ZWQ3OTEyOCIgc3RFdnQ6d2hlbj0iMjAyNC0wMS0wMlQwOToxNDo0NCswNzowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDI0LjAgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDoyMzRmNjNkMi00NTNjLTBiNDYtYTg4YS04NzYyODI0MDNjYmQiIHN0RXZ0OndoZW49IjIwMjQtMDItMDFUMTA6MzM6NTQrMDc6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyNC4wIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRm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"
+                            alt="Logo RSD dr. Soebandi Jember" class="w-11 h-11 rounded-full object-contain shrink-0">
+                        <div>
+                            <p class="text-sm font-extrabold text-ink leading-tight">Monitoring Klaim RSD dr. Soebandi
+                                Jember</p>
+                            <p class="text-xs text-muted leading-tight">INACBG &amp; IPKBPK</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-sync-klaim" type="button"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-accent text-white px-4 py-2 text-xs font-bold shadow-sm hover:opacity-90 transition-opacity">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">sync</span>
+                            <span>Sinkron Data Klaim</span>
+                        </button>
+                        <button id="btn-download-ipkbpk" type="button"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-border-soft bg-card text-ink px-4 py-2 text-xs font-semibold hover:bg-ice-mint transition-colors">
+                            <span class="material-symbols-outlined text-base text-accent"
+                                aria-hidden="true">download</span>
+                            <span>Download Excel IPKBPK</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 2: Horizontal Filter Form + Excel Upload -->
+                <div class="pt-3.5 border-t border-border-soft grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                    <!-- Filter Controls -->
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <label class="flex flex-col gap-1">
+                            <span class="text-xs font-semibold text-ink">Jenis Layanan</span>
+                            <select id="filter-jenis"
+                                class="rounded-xl border border-border-soft bg-canvas text-ink text-xs font-medium px-3 py-2 focus:border-accent focus:ring-1 focus:ring-accent">
+                                <option value="ALL" selected>ALL</option>
+                                <option value="RANAP">Rawat Inap (RANAP)</option>
+                                <option value="RAJAL">Rawat Jalan (RAJAL)</option>
+                            </select>
+                        </label>
+
+                        <label class="flex flex-col gap-1">
+                            <span class="text-xs font-semibold text-ink">Unit Layanan</span>
+                            <select id="filter-unit"
+                                class="rounded-xl border border-border-soft bg-canvas text-ink text-xs font-medium px-3 py-2 focus:border-accent focus:ring-1 focus:ring-accent">
+                                <option value="All" selected>All</option>
+                                <option value="IGD">IGD</option>
+                                <option value="Poli Spesialis">Poli Spesialis</option>
+                                <option value="Rawat Inap">Rawat Inap</option>
+                            </select>
+                        </label>
+
+                        <label class="flex flex-col gap-1">
+                            <span class="text-xs font-semibold text-ink">Pilih Bulan</span>
+                            <input id="filter-bulan" type="month" value="2026-12"
+                                class="rounded-xl border border-border-soft bg-canvas text-ink text-xs font-medium px-3 py-2 focus:border-accent focus:ring-1 focus:ring-accent">
+                        </label>
+
+                        <button id="btn-tampilkan" type="button"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent text-white px-4 py-2 text-xs font-bold hover:opacity-90 transition-opacity">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">filter_list</span>
+                            <span>Tampilkan</span>
+                        </button>
+                    </div>
+
+                    <!-- Excel Upload Strip -->
+                    <div class="lg:col-span-5 flex flex-col gap-1">
+                        <span class="text-xs font-semibold text-ink">Unggah Berkas (.xlsx)</span>
+                        <div class="flex items-center gap-2">
+                            <label
+                                class="flex-1 min-w-0 rounded-xl border border-dashed border-accent-soft bg-blush px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity">
+                                <span class="material-symbols-outlined text-lg text-accent shrink-0"
+                                    aria-hidden="true">upload_file</span>
+                                <span class="text-xs font-bold text-on-blush shrink-0">Pilih File (.xlsx)</span>
+                                <span id="file-name-display" class="font-mono text-xs text-muted truncate">No file
+                                    chosen</span>
+                                <input id="excel-upload" type="file" accept=".xlsx,.xls" class="sr-only">
+                            </label>
+                            <button id="btn-kirim-data" type="button"
+                                class="shrink-0 rounded-xl bg-accent text-white px-4 py-2 text-xs font-bold hover:opacity-90 transition-opacity">
+                                Kirim Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Main Analytics Workspace -->
+        <main class="flex-1 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-6 pb-8 flex flex-col gap-6">
+
+            <!-- Top Header -->
+            <header class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ringkasan Klaim &amp; INACBG
+                    </h1>
+                    <p class="text-xs sm:text-sm text-muted mt-0.5">Periode Desember 2026 · Layanan: ALL · Unit: All</p>
+                </div>
+                <div
+                    class="inline-flex items-center gap-2 rounded-full bg-card border border-border-soft px-3.5 py-1.5 text-xs font-semibold text-ink shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+                    <span>Desember 2026</span>
+                </div>
+            </header>
+
+            <!-- Feedback Toast -->
+            <div id="action-toast" role="status" aria-live="polite" hidden
+                class="rounded-xl border border-border-soft bg-ice-mint text-on-ice-mint px-4 py-2.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                    <span class="material-symbols-outlined text-base text-accent" aria-hidden="true">check_circle</span>
+                    <span id="action-toast-text">Data berhasil diperbarui.</span>
+                </div>
+                <button id="btn-close-toast" type="button" aria-label="Tutup notifikasi"
+                    class="text-muted hover:text-ink">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <!-- Row 1: 3-Column Executive KPI Strip -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                <!-- KPI 1: SEP -->
+                <article
+                    class="bg-card border border-border-soft rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-muted">SEP PASIEN</span>
+                        <span
+                            class="rounded-full bg-ice-mint text-on-ice-mint px-2.5 py-0.5 text-xs font-bold tabular-nums">83,3%
+                            KRS</span>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-extrabold text-ink tabular-nums">6.108</p>
+                        <p class="text-xs text-muted mt-0.5">Total Pasien SEP Yang KRS</p>
+                    </div>
+                    <div class="pt-3 border-t border-border-soft flex items-center justify-between text-xs">
+                        <span class="text-muted">SEP Yang Terbit</span>
+                        <span class="font-bold text-ink tabular-nums">7.336</span>
+                    </div>
+                </article>
+
+                <!-- KPI 2: IPKBPK -->
+                <article
+                    class="bg-card border border-border-soft rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-muted">VERIFIKASI IPKBPK</span>
+                        <span
+                            class="rounded-full bg-blush text-on-blush px-2.5 py-0.5 text-xs font-bold tabular-nums">92,9%
+                            Lengkap</span>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-extrabold text-ink tabular-nums">5.676</p>
+                        <p class="text-xs text-muted mt-0.5">Berkas diterima lengkap IPKBPK</p>
+                    </div>
+                    <div class="pt-3 border-t border-border-soft flex items-center justify-between text-xs">
+                        <span class="text-muted">Belum Diterima IPKBPK</span>
+                        <span class="font-bold text-on-blush tabular-nums">432 berkas</span>
+                    </div>
+                </article>
+
+                <!-- KPI 3: Nominal Final (Blush Hero Card) -->
+                <article
+                    class="bg-blush border border-border-soft rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-on-blush">NOMINAL FINAL INACBG</span>
+                        <span
+                            class="rounded-full bg-card text-on-blush px-2.5 py-0.5 text-xs font-bold tabular-nums">5.168
+                            Kasus</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-ink tabular-nums">Rp 5.560.284.380</p>
+                        <p class="text-xs text-on-blush mt-0.5">Total tarif INACBG Final</p>
+                    </div>
+                    <div class="pt-3 border-t border-accent-soft/30 flex items-center justify-between text-xs">
+                        <span class="text-on-blush">Belum Final (508)</span>
+                        <span class="font-bold text-on-blush tabular-nums">Rp 182.848.800</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Row 2: Claim Pipeline Funnel + Ranap/Rajal Tarif Split -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                <!-- Left (7 cols): Alur Kelengkapan Berkas Klaim -->
+                <article
+                    class="lg:col-span-7 bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-ink">Alur Proses Berkas Klaim</h2>
+                            <p class="text-xs text-muted">Progres dari penerbitan SEP hingga grouping final INACBG</p>
+                        </div>
+                        <span
+                            class="rounded-full bg-ice-mint text-on-ice-mint px-3 py-1 text-xs font-bold tabular-nums">70,4%
+                            Final</span>
+                    </div>
+
+                    <div class="flex flex-col gap-3.5">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-ink">1. SEP Yang Terbit</span>
+                                <span class="font-bold text-ink tabular-nums">7.336</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                                <div class="h-full rounded-full bg-plum-dark w-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-ink">2. SEP Yang KRS</span>
+                                <span class="font-bold text-ink tabular-nums">6.108 <span
+                                        class="text-muted font-normal">(83,3%)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                                <div class="h-full rounded-full bg-bar-neutral w-5/6"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-ink">3. Diterima IPKBPK (Berkas Lengkap)</span>
+                                <span class="font-bold text-ink tabular-nums">5.676 <span
+                                        class="text-muted font-normal">(92,9% KRS)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                                <div class="h-full rounded-full bg-accent-soft w-4/5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-ink">4. Berkas Grouping Final Klaim</span>
+                                <span class="font-bold text-on-blush tabular-nums">5.168 <span
+                                        class="text-muted font-normal">(91,0% IPKBPK)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                                <div class="h-full rounded-full bg-accent w-3/4"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl bg-ice-mint p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <span class="font-semibold text-on-ice-mint">Belum Diterima IPKBPK (432 kasus):</span>
+                        <div class="flex items-center gap-4 tabular-nums">
+                            <span>RANAP: <strong class="text-ink">27</strong></span>
+                            <span>RAJAL: <strong class="text-ink">405</strong></span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Right (5 cols): Proporsi Tarif Final Ranap vs Rajal -->
+                <article
+                    class="lg:col-span-5 bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-5">
+                    <div>
+                        <h2 class="text-base font-bold text-ink">Komposisi Tarif Final</h2>
+                        <p class="text-xs text-muted">Perbandingan kontribusi tarif Rawat Inap &amp; Rawat Jalan</p>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <!-- Ranap Box -->
+                        <div class="rounded-xl bg-blush p-4 flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-on-blush">RAWAT INAP (RANAP)</span>
+                                <span class="rounded-full bg-card px-2 py-0.5 font-bold text-on-blush tabular-nums">481
+                                    berkas</span>
+                            </div>
+                            <p class="text-xl font-extrabold text-ink tabular-nums">Rp 3.887.329.700</p>
+                            <div class="w-full h-1.5 rounded-full bg-card overflow-hidden mt-1">
+                                <div class="h-full bg-accent w-2/3"></div>
+                            </div>
+                            <span class="text-xs text-on-blush">69,9% dari total tarif final</span>
+                        </div>
+
+                        <!-- Rajal Box -->
+                        <div class="rounded-xl bg-ice-mint p-4 flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-on-ice-mint">RAWAT JALAN (RAJAL)</span>
+                                <span
+                                    class="rounded-full bg-card px-2 py-0.5 font-bold text-on-ice-mint tabular-nums">4.687
+                                    berkas</span>
+                            </div>
+                            <p class="text-xl font-extrabold text-ink tabular-nums">Rp 1.672.954.680</p>
+                            <div class="w-full h-1.5 rounded-full bg-card overflow-hidden mt-1">
+                                <div class="h-full bg-plum-dark w-1/3"></div>
+                            </div>
+                            <span class="text-xs text-on-ice-mint">30,1% dari total tarif final</span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Row 3: Matriks Rekapitulasi Klaim -->
+            <section class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-ink">Matriks Rekapitulasi Per Jenis Rawat</h2>
+                        <p class="text-xs text-muted">Ringkasan angka kasus dan nominal tarif INACBG Desember 2026</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-border-soft text-muted">
+                                <th class="py-2.5 pr-4 font-bold">Jenis Rawat</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Belum Diterima IPKBPK</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Berkas Final</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Nominal Final</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Belum Final</th>
+                                <th class="py-2.5 pl-4 font-bold text-right">Nominal Belum Final</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-soft tabular-nums">
+                            <tr>
+                                <td class="py-3 pr-4 font-bold text-ink">Rawat Inap (RANAP)</td>
+                                <td class="py-3 px-4 text-right text-ink">27</td>
+                                <td class="py-3 px-4 text-right text-ink">481</td>
+                                <td class="py-3 px-4 text-right font-bold text-ink">Rp 3.887.329.700</td>
+                                <td class="py-3 px-4 text-right text-muted">—</td>
+                                <td class="py-3 pl-4 text-right text-muted">—</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-bold text-ink">Rawat Jalan (RAJAL)</td>
+                                <td class="py-3 px-4 text-right text-ink">405</td>
+                                <td class="py-3 px-4 text-right text-ink">4.687</td>
+                                <td class="py-3 px-4 text-right font-bold text-ink">Rp 1.672.954.680</td>
+                                <td class="py-3 px-4 text-right text-muted">—</td>
+                                <td class="py-3 pl-4 text-right text-muted">—</td>
+                            </tr>
+                            <tr class="bg-blush/60 font-bold">
+                                <td class="py-3 pr-4 text-on-blush rounded-l-lg">Total Keseluruhan</td>
+                                <td class="py-3 px-4 text-right text-on-blush">432</td>
+                                <td class="py-3 px-4 text-right text-ink">5.168</td>
+                                <td class="py-3 px-4 text-right text-ink">Rp 5.560.284.380</td>
+                                <td class="py-3 px-4 text-right text-on-blush">508</td>
+                                <td class="py-3 pl-4 text-right text-on-blush rounded-r-lg">Rp 182.848.800</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Row 4: Grafik Capaian Grouping Harian (Harmonized Pink/Plum Palette) -->
+            <section class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-5">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-ink">Grafik Capaian Grouping Bulan Desember 2026</h2>
+                        <p class="text-xs text-muted">Perbandingan harian jumlah SEP dan nominal tarif INACBG (Tanggal
+                            01–31 Desember 2026)</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-plum-dark inline-block" aria-hidden="true"></span>
+                            <span class="font-semibold text-ink">SEP (Kasus)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-accent inline-block" aria-hidden="true"></span>
+                            <span class="font-semibold text-ink">INACBG (Nominal)</span>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-1.5 rounded-full bg-blush text-on-blush px-2.5 py-0.5 font-bold">
+                            <span class="w-3 h-0.5 bg-on-blush inline-block" aria-hidden="true"></span>
+                            <span>Target 1 M / hari</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hover Detail Pill -->
+
+
+                <!-- Chart Container -->
+                <div class="relative pt-2 pb-1">
+                    <div class="flex items-stretch gap-3">
+                        <!-- Left Y-Axis (SEP) -->
+                        <div
+                            class="hidden sm:flex flex-col justify-between text-right text-xs text-muted tabular-nums pb-6 pr-1 shrink-0">
+                            <span>1.800</span>
+                            <span>1.200</span>
+                            <span>600</span>
+                            <span>0</span>
+                        </div>
+
+                        <!-- Plot Area -->
+                        <div class="relative flex-1 min-w-0">
+                            <!-- Horizontal Gridlines -->
+                            <div class="absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between pointer-events-none"
+                                aria-hidden="true">
+                                <div class="border-t border-border-soft w-full"></div>
+                                <div class="border-t border-border-soft w-full"></div>
+                                <div class="border-t border-border-soft w-full"></div>
+                                <div class="border-t border-border-soft w-full"></div>
+                            </div>
+
+                            <!-- Target 1 M Line (at ~71.4% height from bottom of 1.4 M scale -> ~28.6% from top) -->
+                            <div class="absolute inset-x-0 bottom-6 pointer-events-none" style="height: 71.4%;"
+                                aria-hidden="true">
+                                <div class="border-t-2 border-dashed border-on-blush w-full relative">
+                                    <span
+                                        class="absolute right-0 -top-5 rounded bg-blush text-on-blush px-2 py-0.5 text-xs font-bold">Target
+                                        1 M Perhari</span>
+                                </div>
+                            </div>
+
+                            <!-- 31-Day Bars (Desember 2026) -->
+                            <div id="daily-bars-grid" class="relative z-10 grid gap-1 items-end h-56 pb-6"
+                                style="grid-template-columns: repeat(31, minmax(0, 1fr));">
+                                <!-- Day 01: SEP 1, INACBG 7.061.300 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="01 Des" data-sep="1" data-inacbg="Rp 7.061.300">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">01</span>
+                                </div>
+                                <!-- Day 02: SEP 13, INACBG 193.089.000 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="02 Des" data-sep="13" data-inacbg="Rp 193.089.000">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 2%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 14%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">02</span>
+                                </div>
+                                <!-- Day 03: SEP 148, INACBG 412.348.000 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="03 Des" data-sep="148" data-inacbg="Rp 412.348.000">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 8%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 29%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">03</span>
+                                </div>
+                                <!-- Day 04: SEP 199, INACBG 47.392.400 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="04 Des" data-sep="199" data-inacbg="Rp 47.392.400">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 11%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 4%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">04</span>
+                                </div>
+                                <!-- Day 05: SEP 0, INACBG 0 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="05 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">05</span>
+                                </div>
+                                <!-- Day 06: SEP 0, INACBG 0 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="06 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">06</span>
+                                </div>
+                                <!-- Day 07: SEP 310, INACBG 980.996.000 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="07 Des" data-sep="310" data-inacbg="Rp 980.996.000">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 17%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 70%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">07</span>
+                                </div>
+                                <!-- Day 08: SEP 339, INACBG 729.811.300 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="08 Des" data-sep="339" data-inacbg="Rp 729.811.300">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 19%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 52%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">08</span>
+                                </div>
+                                <!-- Day 09: SEP 1.610, INACBG 1.294.981.000 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="09 Des" data-sep="1.610" data-inacbg="Rp 1.294.981.000">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 89%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 93%;"></div>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-accent mt-1.5 tabular-nums">09</span>
+                                </div>
+                                <!-- Day 10: SEP 677, INACBG 634.171.400 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="10 Des" data-sep="677" data-inacbg="Rp 634.171.400">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 38%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 45%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">10</span>
+                                </div>
+                                <!-- Day 11: SEP 490, INACBG 298.067.400 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="11 Des" data-sep="490" data-inacbg="Rp 298.067.400">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 27%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 21%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">11</span>
+                                </div>
+                                <!-- Day 12: SEP 262, INACBG 118.406.595 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="12 Des" data-sep="262" data-inacbg="Rp 118.406.595">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 15%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 9%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">12</span>
+                                </div>
+                                <!-- Day 13: SEP 112, INACBG 28.839.400 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="13 Des" data-sep="112" data-inacbg="Rp 28.839.400">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 6%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 2%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">13</span>
+                                </div>
+                                <!-- Day 14: SEP 403, INACBG 350.431.900 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="14 Des" data-sep="403" data-inacbg="Rp 350.431.900">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 22%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 25%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">14</span>
+                                </div>
+                                <!-- Day 15: SEP 93, INACBG 121.452.400 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="15 Des" data-sep="93" data-inacbg="Rp 121.452.400">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 5%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 9%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">15</span>
+                                </div>
+                                <!-- Day 16: SEP 167, INACBG 160.413.885 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="16 Des" data-sep="167" data-inacbg="Rp 160.413.885">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 9%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 12%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">16</span>
+                                </div>
+                                <!-- Day 17: SEP 125, INACBG 126.611.600 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="17 Des" data-sep="125" data-inacbg="Rp 126.611.600">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 7%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 9%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">17</span>
+                                </div>
+                                <!-- Day 18: SEP 193, INACBG 36.962.100 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="18 Des" data-sep="193" data-inacbg="Rp 36.962.100">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-plum-dark transition-opacity group-hover:opacity-80"
+                                            style="height: 11%;"></div>
+                                        <div class="w-1.5 rounded-t bg-accent transition-opacity group-hover:opacity-80"
+                                            style="height: 3%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">18</span>
+                                </div>
+                                <!-- Days 19–31: Remaining days of December 2026 -->
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="19 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">19</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="20 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">20</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="21 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">21</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="22 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">22</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="23 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">23</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="24 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">24</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="25 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">25</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="26 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">26</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="27 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">27</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="28 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">28</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="29 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">29</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="30 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">30</span>
+                                </div>
+                                <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
+                                    data-day="31 Des" data-sep="0" data-inacbg="Rp 0">
+                                    <div class="w-full flex items-end justify-center gap-0.5 h-full">
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                        <div class="w-1.5 rounded-t bg-bar-neutral" style="height: 1%;"></div>
+                                    </div>
+                                    <span class="text-[11px] text-muted mt-1.5 tabular-nums">31</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Y-Axis (INACBG Rupiah) -->
+                        <div
+                            class="hidden sm:flex flex-col justify-between text-left text-xs text-muted tabular-nums pb-6 pl-1 shrink-0">
+                            <span>Rp 1,4 M</span>
+                            <span>Rp 900 Jt</span>
+                            <span>Rp 450 Jt</span>
+                            <span>Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 5: Rekapitulasi Harian SEP KRS & SEP Terbit (Tanggal 1–31) -->
+            <section class="flex flex-col gap-5">
+                <!-- Card 1: Rekapitulasi Harian SEP KRS -->
+                <article class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-ink">Rekapitulasi Harian SEP KRS</h2>
+                            <p class="text-xs text-muted">Rincian harian Rawat Jalan &amp; Rawat Inap periode 01–31
+                                Desember 2026</p>
+                        </div>
+                        <span class="rounded-full bg-blush text-on-blush px-3 py-1 text-xs font-bold">Desember
+                            2026</span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-border-soft">
+                        <table class="w-full border-collapse text-[10px] tabular-nums whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-accent text-white">
+                                    <th
+                                        class="sticky left-0 z-10 bg-accent py-2 px-2 text-left font-bold border-r border-white/15">
+                                        KATEGORI</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">1</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">2</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">3</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">4</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">5</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">6</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">7</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">8</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">9</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">10</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">11</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">12</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">13</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">14</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">15</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">16</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">17</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">18</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">19</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">20</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">21</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">22</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">23</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">24</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">25</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">26</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">27</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">28</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">29</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">30</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">31</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-sep-krs" class="divide-y divide-border-soft">
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-muted border-r border-border-soft">
+                                        Hari</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                </tr>
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">
+                                        RAWAT JALAN</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">699</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">697</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">666</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">809</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">669</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">42</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">938</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">826</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">773</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">863</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">677</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">52</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">10</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">862</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">828</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">766</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">827</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">666</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">42</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">10</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">920</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">777</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">796</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">833</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">698</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">47</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">712</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">745</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">680</td>
+                                </tr>
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">
+                                        RAWAT INAP</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">42</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">75</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">62</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">70</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">98</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">84</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">64</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">55</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">69</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">30</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">22</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">17</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">15</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">12</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">23</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">6</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">12</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">13</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">17</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">25</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">13</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">6</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">21</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">31</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">62</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">55</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">48</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">52</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">41</td>
+                                </tr>
+                                <tr class="bg-blush/60 font-bold">
+                                    <td
+                                        class="sticky left-0 z-10 bg-blush py-2 px-2 text-on-blush border-r border-border-soft">
+                                        TOTAL</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">51</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">774</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">759</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">736</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">907</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">753</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">106</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">64</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">1.007</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">856</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">795</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">880</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">692</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">64</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">33</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">868</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">837</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">778</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">836</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">679</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">59</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">35</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">933</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">783</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">817</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">864</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">760</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">102</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">760</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">797</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">721</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Card 2: Rekapitulasi Harian SEP Terbit -->
+                <article class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-ink">Rekapitulasi Harian SEP Terbit</h2>
+                            <p class="text-xs text-muted">Rincian harian penerbitan SEP Rawat Jalan &amp; Rawat Inap
+                                periode 01–31 Desember 2026</p>
+                        </div>
+                        <span class="rounded-full bg-ice-mint text-on-ice-mint px-3 py-1 text-xs font-bold">Desember
+                            2026</span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-border-soft">
+                        <table class="w-full border-collapse text-[10px] tabular-nums whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-accent text-white">
+                                    <th
+                                        class="sticky left-0 z-10 bg-accent py-2 px-2 text-left font-bold border-r border-white/15">
+                                        KATEGORI</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">1</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">2</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">3</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">4</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">5</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">6</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">7</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">8</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">9</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">10</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">11</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">12</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">13</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">14</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">15</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">16</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">17</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">18</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">19</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">20</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">21</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">22</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">23</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">24</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">25</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">26</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">27</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">28</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">29</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">30</th>
+                                    <th class="py-2 px-0.5 text-center font-bold">31</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-sep-terbit" class="divide-y divide-border-soft">
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-muted border-r border-border-soft">
+                                        Hari</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Jum</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Sab</td>
+                                    <td class="py-2 px-0.5 text-center bg-blush text-on-blush font-semibold">Min</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sen</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Sel</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Rab</td>
+                                    <td class="py-2 px-0.5 text-center bg-canvas text-muted">Kam</td>
+                                </tr>
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">
+                                        RAWAT JALAN</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">699</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">697</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">666</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">809</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">669</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">42</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">9</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">938</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">826</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">773</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">863</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">677</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">52</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">10</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">862</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">828</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">766</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">827</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">666</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">42</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">10</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">920</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">777</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">796</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">833</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">698</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">47</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">712</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">745</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">680</td>
+                                </tr>
+                                <tr>
+                                    <td
+                                        class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">
+                                        RAWAT INAP</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">84</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">88</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">93</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">103</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">75</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">64</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">51</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">82</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">108</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">93</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">71</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">95</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">59</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">52</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">75</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">104</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">97</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">110</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">77</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">69</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">47</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">73</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">106</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">90</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">76</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">80</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">69</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">51</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">82</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">79</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">64</td>
+                                </tr>
+                                <tr class="bg-blush/60 font-bold">
+                                    <td
+                                        class="sticky left-0 z-10 bg-blush py-2 px-2 text-on-blush border-r border-border-soft">
+                                        TOTAL</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">93</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">787</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">790</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">769</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">884</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">733</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">93</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">91</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">1.046</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">919</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">844</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">958</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">736</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">104</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">85</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">966</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">925</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">876</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">904</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">735</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">89</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">83</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">1.026</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">867</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">872</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">913</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">767</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">98</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">794</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">824</td>
+                                    <td class="py-2 px-0.5 text-center text-ink">744</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Row 6: SEP KRS Rawat Jalan (31 Unit Poliklinik) -->
+            <section class="bg-card border border-border-soft rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-ink">SEP KRS Rawat Jalan</h2>
+                        <p class="text-xs text-muted">Rekapitulasi penyelesaian klaim dan nominal final per unit layanan
+                            Rawat Jalan</p>
+                    </div>
+                    <span class="rounded-full bg-blush text-on-blush px-3 py-1 text-xs font-bold tabular-nums">31
+                        Unit</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-border-soft">
+                    <table class="w-full border-collapse text-xs tabular-nums">
+                        <thead>
+                            <tr class="bg-accent text-white">
+                                <th class="py-2.5 px-3 text-center font-bold">NO</th>
+                                <th class="py-2.5 px-3 text-left font-bold">UNIT</th>
+                                <th class="py-2.5 px-3 text-right font-bold">SEP KRS</th>
+                                <th class="py-2.5 px-3 text-right font-bold">SEP FINAL KLAIM</th>
+                                <th class="py-2.5 px-3 text-right font-bold">NOMINAL SEP FINAL KLAIM</th>
+                                <th class="py-2.5 px-3 text-right font-bold">SISA SEP KRS</th>
+                                <th class="py-2.5 px-3 text-right font-bold">PROSENTASE PENYELESAIAN</th>
+                                <th class="py-2.5 px-3 text-center font-bold">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-sep-krs-rajal" class="divide-y divide-border-soft">
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">1</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI ANAK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">626</td>
+                                <td class="py-2.5 px-3 text-right text-ink">614</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 127.636.400</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">12</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 98%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">98%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI ANAK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">2</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH ANAK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">143</td>
+                                <td class="py-2.5 px-3 text-right text-ink">119</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 29.939.200</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">24</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 83%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">83%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH ANAK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">3</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH DIGESTIF</td>
+                                <td class="py-2.5 px-3 text-right text-ink">173</td>
+                                <td class="py-2.5 px-3 text-right text-ink">156</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 51.696.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">17</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 90%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">90%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="POLI BEDAH DIGESTIF"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">4</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH ONKOLOGI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">870</td>
+                                <td class="py-2.5 px-3 text-right text-ink">766</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 216.527.000</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">104</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 88%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">88%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="POLI BEDAH ONKOLOGI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">5</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH ORTOPEDI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">780</td>
+                                <td class="py-2.5 px-3 text-right text-ink">538</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 154.297.000</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">242</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 69%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">69%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="POLI BEDAH ORTOPEDI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">6</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH PLASTIK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">74</td>
+                                <td class="py-2.5 px-3 text-right text-ink">65</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 14.387.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">9</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 88%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">88%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH PLASTIK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">7</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH SARAF</td>
+                                <td class="py-2.5 px-3 text-right text-ink">188</td>
+                                <td class="py-2.5 px-3 text-right text-ink">134</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 42.459.500</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">54</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 71%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">71%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH SARAF"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">8</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH THORAX</td>
+                                <td class="py-2.5 px-3 text-right text-ink">200</td>
+                                <td class="py-2.5 px-3 text-right text-ink">168</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 37.928.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">32</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 84%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">84%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH THORAX"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">9</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH UMUM</td>
+                                <td class="py-2.5 px-3 text-right text-ink">634</td>
+                                <td class="py-2.5 px-3 text-right text-ink">508</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 151.242.000</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">126</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 80%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">80%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH UMUM"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">10</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI BEDAH UROLOGI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">614</td>
+                                <td class="py-2.5 px-3 text-right text-ink">468</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 170.426.000</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">146</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 76%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">76%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI BEDAH UROLOGI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">11</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">Gastroenterologi-Hepatologi</td>
+                                <td class="py-2.5 px-3 text-right text-ink">75</td>
+                                <td class="py-2.5 px-3 text-right text-ink">47</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 12.940.700</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">28</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 63%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">63%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="Gastroenterologi-Hepatologi"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">12</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI GIGI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">535</td>
+                                <td class="py-2.5 px-3 text-right text-ink">533</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 180.364.900</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">2</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 100%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">100%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI GIGI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">13</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI HEMA ONKO ANAK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">255</td>
+                                <td class="py-2.5 px-3 text-right text-ink">225</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 806.388.600</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">30</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 88%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">88%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="POLI HEMA ONKO ANAK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">14</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI HEMA ONKO</td>
+                                <td class="py-2.5 px-3 text-right text-ink">245</td>
+                                <td class="py-2.5 px-3 text-right text-ink">210</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 248.756.900</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">35</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 86%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">86%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI HEMA ONKO"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">15</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">HEMODIALISA</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.110</td>
+                                <td class="py-2.5 px-3 text-right text-ink">855</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 760.947.390</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">255</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 77%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">77%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="HEMODIALISA"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">16</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI HIP AND KNEE</td>
+                                <td class="py-2.5 px-3 text-right text-ink">185</td>
+                                <td class="py-2.5 px-3 text-right text-ink">117</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 24.322.100</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">68</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 63%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">63%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI HIP AND KNEE"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">17</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">IGD</td>
+                                <td class="py-2.5 px-3 text-right text-ink">485</td>
+                                <td class="py-2.5 px-3 text-right text-ink">200</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 60.337.200</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">285</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 41%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">41%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="IGD"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">18</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI INTERNA</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.244</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.116</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 296.543.385</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">128</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 90%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">90%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI INTERNA"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">19</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI JANTUNG</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.536</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.410</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 303.723.700</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">126</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 92%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">92%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI JANTUNG"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">20</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI KANDUNGAN</td>
+                                <td class="py-2.5 px-3 text-right text-ink">764</td>
+                                <td class="py-2.5 px-3 text-right text-ink">507</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 144.544.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">257</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 66%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">66%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI KANDUNGAN"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">21</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI KARDIOLOGI ANAK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">95</td>
+                                <td class="py-2.5 px-3 text-right text-ink">90</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 24.435.200</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">5</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 95%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">95%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button"
+                                        data-unit="POLI KARDIOLOGI ANAK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">22</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI KEMOTERAPI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">191</td>
+                                <td class="py-2.5 px-3 text-right text-ink">162</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 201.919.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">29</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 85%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">85%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI KEMOTERAPI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">23</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI KULIT KELAMIN</td>
+                                <td class="py-2.5 px-3 text-right text-ink">371</td>
+                                <td class="py-2.5 px-3 text-right text-ink">311</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 62.166.500</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">60</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 84%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">84%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI KULIT KELAMIN"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">24</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI MATA</td>
+                                <td class="py-2.5 px-3 text-right text-ink">883</td>
+                                <td class="py-2.5 px-3 text-right text-ink">697</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 457.353.300</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">186</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 79%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">79%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI MATA"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">25</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI PARU</td>
+                                <td class="py-2.5 px-3 text-right text-ink">730</td>
+                                <td class="py-2.5 px-3 text-right text-ink">691</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 152.777.400</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">39</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 95%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">95%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI PARU"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">26</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI PSIKIATRI</td>
+                                <td class="py-2.5 px-3 text-right text-ink">769</td>
+                                <td class="py-2.5 px-3 text-right text-ink">617</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 123.087.700</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">152</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent-soft" style="width: 80%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">80%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI PSIKIATRI"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">27</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">REHABILITASI MEDIK</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.635</td>
+                                <td class="py-2.5 px-3 text-right text-ink">1.088</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 162.997.800</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">547</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 67%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">67%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="REHABILITASI MEDIK"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">28</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI SPINE</td>
+                                <td class="py-2.5 px-3 text-right text-ink">105</td>
+                                <td class="py-2.5 px-3 text-right text-ink">45</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 12.118.800</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">60</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-plum-dark" style="width: 43%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">43%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI SPINE"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">29</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI SYARAF</td>
+                                <td class="py-2.5 px-3 text-right text-ink">884</td>
+                                <td class="py-2.5 px-3 text-right text-ink">798</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 244.127.400</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">86</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 90%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">90%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI SYARAF"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">30</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI THT</td>
+                                <td class="py-2.5 px-3 text-right text-ink">318</td>
+                                <td class="py-2.5 px-3 text-right text-ink">307</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 86.759.900</td>
+                                <td class="py-2.5 px-3 text-right text-on-blush font-semibold">11</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 97%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">97%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI THT"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                            <tr class="hover:bg-canvas/70 transition-colors">
+                                <td class="py-2.5 px-3 text-center text-muted">31</td>
+                                <td class="py-2.5 px-3 font-bold text-ink">POLI VCT</td>
+                                <td class="py-2.5 px-3 text-right text-ink">68</td>
+                                <td class="py-2.5 px-3 text-right text-ink">68</td>
+                                <td class="py-2.5 px-3 text-right font-semibold text-ink">Rp 13.334.800</td>
+                                <td class="py-2.5 px-3 text-right text-muted">0</td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden">
+                                            <div class="h-full rounded-full bg-accent" style="width: 100%;"></div>
+                                        </div><span class="font-bold text-ink w-9 text-right">100%</span>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" data-unit="POLI VCT"
+                                        class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download
+                                        Excel</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            var fileInput = document.getElementById('excel-upload');
+            var fileNameDisplay = document.getElementById('file-name-display');
+            var toast = document.getElementById('action-toast');
+            var toastText = document.getElementById('action-toast-text');
+            var closeToast = document.getElementById('btn-close-toast');
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toast.removeAttribute('hidden');
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function () {
+                    fileNameDisplay.textContent = (fileInput.files && fileInput.files.length > 0)
+                        ? fileInput.files[0].name
+                        : 'No file chosen';
+                });
+            }
+
+            document.getElementById('btn-tampilkan').addEventListener('click', function () {
+                var jenis = document.getElementById('filter-jenis').value;
+                var unit = document.getElementById('filter-unit').value;
+                var bulan = document.getElementById('filter-bulan').value;
+                showToast('Filter diterapkan: Layanan ' + jenis + ', Unit ' + unit + ', Periode ' + bulan + '.');
+            });
+
+            document.getElementById('btn-kirim-data').addEventListener('click', function () {
+                var hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+                showToast(hasFile ? 'Berkas ' + fileInput.files[0].name + ' siap dikirim.' : 'Pilih berkas Excel (.xlsx) terlebih dahulu.');
+            });
+
+            document.getElementById('btn-sync-klaim').addEventListener('click', function () {
+                showToast('Sinkronisasi data klaim INACBG sedang diproses.');
+            });
+
+            document.getElementById('btn-download-ipkbpk').addEventListener('click', function () {
+                showToast('Menyiapkan unduhan Excel untuk 432 berkas belum diterima IPKBPK.');
+            });
+
+            if (closeToast) {
+                closeToast.addEventListener('click', function () {
+                    toast.setAttribute('hidden', '');
+                });
+            }
+
+            var chartDetail = document.getElementById('daily-chart-detail');
+            var barGroups = document.querySelectorAll('.daily-bar-group');
+            barGroups.forEach(function (group) {
+                group.addEventListener('mouseenter', function () {
+                    var day = group.getAttribute('data-day');
+                    var sep = group.getAttribute('data-sep');
+                    var inacbg = group.getAttribute('data-inacbg');
+                    if (chartDetail) {
+                        chartDetail.innerHTML =
+                            '<span class="font-semibold text-on-ice-mint">Tanggal ' + day + ' 2026</span>' +
+                            '<span class="font-bold text-on-blush tabular-nums">SEP: ' + sep + ' kasus · INACBG: ' + inacbg + '</span>';
+                    }
+                });
+            });
+
+            var dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            function formatId(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+
+            function renderDailyRecapTable(tbodyId, rajalData, ranapData) {
+                var tbody = document.getElementById(tbodyId);
+                if (!tbody) return;
+
+                var dayRow = '<tr><td class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-muted border-r border-border-soft">Hari</td>';
+                var rajalRow = '<tr><td class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">RAWAT JALAN</td>';
+                var ranapRow = '<tr><td class="sticky left-0 z-10 bg-card py-2 px-2 font-bold text-ink border-r border-border-soft">RAWAT INAP</td>';
+                var totalRow = '<tr class="bg-blush/60 font-bold"><td class="sticky left-0 z-10 bg-blush py-2 px-2 text-on-blush border-r border-border-soft">TOTAL</td>';
+
+                for (var d = 1; d <= 31; d++) {
+                    var dow = new Date(2026, 11, d).getDay();
+                    var isWeekend = (dow === 0 || dow === 6);
+                    var dayClass = isWeekend ? 'bg-blush text-on-blush font-semibold' : 'bg-canvas text-muted';
+                    var rj = rajalData[d - 1] || 0;
+                    var ri = ranapData[d - 1] || 0;
+                    var tot = rj + ri;
+
+                    dayRow += '<td class="py-2 px-0.5 text-center ' + dayClass + '">' + dayNames[dow] + '</td>';
+                    rajalRow += '<td class="py-2 px-0.5 text-center text-ink">' + formatId(rj) + '</td>';
+                    ranapRow += '<td class="py-2 px-0.5 text-center text-ink">' + formatId(ri) + '</td>';
+                    totalRow += '<td class="py-2 px-0.5 text-center text-ink">' + formatId(tot) + '</td>';
+                }
+
+                dayRow += '</tr>';
+                rajalRow += '</tr>';
+                ranapRow += '</tr>';
+                totalRow += '</tr>';
+
+                tbody.innerHTML = dayRow + rajalRow + ranapRow + totalRow;
+            }
+
+            var krsRajal = [9, 699, 697, 666, 809, 669, 42, 9, 938, 826, 773, 863, 677, 52, 10, 862, 828, 766, 827, 666, 42, 10, 920, 777, 796, 833, 698, 47, 712, 745, 680];
+            var krsRanap = [42, 75, 62, 70, 98, 84, 64, 55, 69, 30, 22, 17, 15, 12, 23, 6, 9, 12, 9, 13, 17, 25, 13, 6, 21, 31, 62, 55, 48, 52, 41];
+            renderDailyRecapTable('tbody-sep-krs', krsRajal, krsRanap);
+
+            var terbitRajal = [9, 699, 697, 666, 809, 669, 42, 9, 938, 826, 773, 863, 677, 52, 10, 862, 828, 766, 827, 666, 42, 10, 920, 777, 796, 833, 698, 47, 712, 745, 680];
+            var terbitRanap = [84, 88, 93, 103, 75, 64, 51, 82, 108, 93, 71, 95, 59, 52, 75, 104, 97, 110, 77, 69, 47, 73, 106, 90, 76, 80, 69, 51, 82, 79, 64];
+            renderDailyRecapTable('tbody-sep-terbit', terbitRajal, terbitRanap);
+
+            var rajalUnits = [
+                ['POLI ANAK', 626, 614, 'Rp 127.636.400', 12, 98],
+                ['POLI BEDAH ANAK', 143, 119, 'Rp 29.939.200', 24, 83],
+                ['POLI BEDAH DIGESTIF', 173, 156, 'Rp 51.696.300', 17, 90],
+                ['POLI BEDAH ONKOLOGI', 870, 766, 'Rp 216.527.000', 104, 88],
+                ['POLI BEDAH ORTOPEDI', 780, 538, 'Rp 154.297.000', 242, 69],
+                ['POLI BEDAH PLASTIK', 74, 65, 'Rp 14.387.300', 9, 88],
+                ['POLI BEDAH SARAF', 188, 134, 'Rp 42.459.500', 54, 71],
+                ['POLI BEDAH THORAX', 200, 168, 'Rp 37.928.300', 32, 84],
+                ['POLI BEDAH UMUM', 634, 508, 'Rp 151.242.000', 126, 80],
+                ['POLI BEDAH UROLOGI', 614, 468, 'Rp 170.426.000', 146, 76],
+                ['Gastroenterologi-Hepatologi', 75, 47, 'Rp 12.940.700', 28, 63],
+                ['POLI GIGI', 535, 533, 'Rp 180.364.900', 2, 100],
+                ['POLI HEMA ONKO ANAK', 255, 225, 'Rp 806.388.600', 30, 88],
+                ['POLI HEMA ONKO', 245, 210, 'Rp 248.756.900', 35, 86],
+                ['HEMODIALISA', 1110, 855, 'Rp 760.947.390', 255, 77],
+                ['POLI HIP AND KNEE', 185, 117, 'Rp 24.322.100', 68, 63],
+                ['IGD', 485, 200, 'Rp 60.337.200', 285, 41],
+                ['POLI INTERNA', 1244, 1116, 'Rp 296.543.385', 128, 90],
+                ['POLI JANTUNG', 1536, 1410, 'Rp 303.723.700', 126, 92],
+                ['POLI KANDUNGAN', 764, 507, 'Rp 144.544.300', 257, 66],
+                ['POLI KARDIOLOGI ANAK', 95, 90, 'Rp 24.435.200', 5, 95],
+                ['POLI KEMOTERAPI', 191, 162, 'Rp 201.919.300', 29, 85],
+                ['POLI KULIT KELAMIN', 371, 311, 'Rp 62.166.500', 60, 84],
+                ['POLI MATA', 883, 697, 'Rp 457.353.300', 186, 79],
+                ['POLI PARU', 730, 691, 'Rp 152.777.400', 39, 95],
+                ['POLI PSIKIATRI', 769, 617, 'Rp 123.087.700', 152, 80],
+                ['REHABILITASI MEDIK', 1635, 1088, 'Rp 162.997.800', 547, 67],
+                ['POLI SPINE', 105, 45, 'Rp 12.118.800', 60, 43],
+                ['POLI SYARAF', 884, 798, 'Rp 244.127.400', 86, 90],
+                ['POLI THT', 318, 307, 'Rp 86.759.900', 11, 97],
+                ['POLI VCT', 68, 68, 'Rp 13.334.800', 0, 100]
+            ];
+
+            var rajalTbody = document.getElementById('tbody-sep-krs-rajal');
+            if (rajalTbody) {
+                var rowsHtml = '';
+                rajalUnits.forEach(function (item, idx) {
+                    var unit = item[0];
+                    var krs = item[1];
+                    var finalKlaim = item[2];
+                    var nominal = item[3];
+                    var sisa = item[4];
+                    var pct = item[5];
+                    var sisaClass = sisa > 0 ? 'text-on-blush font-semibold' : 'text-muted';
+                    var barClass = pct >= 90 ? 'bg-accent' : (pct >= 70 ? 'bg-accent-soft' : 'bg-plum-dark');
+
+                    rowsHtml += '<tr class="hover:bg-canvas/70 transition-colors">' +
+                        '<td class="py-2.5 px-3 text-center text-muted">' + (idx + 1) + '</td>' +
+                        '<td class="py-2.5 px-3 font-bold text-ink">' + unit + '</td>' +
+                        '<td class="py-2.5 px-3 text-right text-ink">' + formatId(krs) + '</td>' +
+                        '<td class="py-2.5 px-3 text-right text-ink">' + formatId(finalKlaim) + '</td>' +
+                        '<td class="py-2.5 px-3 text-right font-semibold text-ink">' + nominal + '</td>' +
+                        '<td class="py-2.5 px-3 text-right ' + sisaClass + '">' + formatId(sisa) + '</td>' +
+                        '<td class="py-2.5 px-3 text-right">' +
+                        '<div class="inline-flex items-center justify-end gap-2">' +
+                        '<div class="w-16 h-1.5 rounded-full bg-bar-neutral overflow-hidden"><div class="h-full rounded-full ' + barClass + '" style="width: ' + pct + '%;"></div></div>' +
+                        '<span class="font-bold text-ink w-9 text-right">' + pct + '%</span>' +
+                        '</div>' +
+                        '</td>' +
+                        '<td class="py-2.5 px-3 text-center">' +
+                        '<button type="button" data-unit="' + unit + '" class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">Download Excel</button>' +
+                        '</td>' +
+                        '</tr>';
+                });
+                rajalTbody.innerHTML = rowsHtml;
+
+                rajalTbody.querySelectorAll('.btn-dl-unit').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        showToast('Menyiapkan unduhan Excel SEP KRS untuk ' + btn.getAttribute('data-unit') + '.');
+                    });
+                });
+            }
+        })();
+    </script>
+
+    <iframe data-snapdom-internal aria-hidden="true"
+        style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe><iframe
+        data-snapdom-internal aria-hidden="true"
+        style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe>
+</body>
+
+</html>
