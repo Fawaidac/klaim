@@ -3,7 +3,7 @@
     'value',
     'percentageText' => null,
     'valueClass' => 'text-ink',
-    'widthClass' => 'w-full',
+    'widthPercent' => 100,
     'barColor' => 'bg-accent',
 ])
 
@@ -18,6 +18,6 @@
         </span>
     </div>
     <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
-        <div class="h-full rounded-full {{ $barColor }} {{ $widthClass }}"></div>
+        <div class="h-full rounded-full {{ $barColor }}" style="width: {{ min(100, max(0, (float) $widthPercent)) }}%;"></div>
     </div>
 </div>

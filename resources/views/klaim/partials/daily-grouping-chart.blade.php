@@ -34,11 +34,17 @@
     <div class="relative pt-2 pb-1">
         <div class="flex items-stretch gap-3">
             {{-- Left Y-Axis (SEP) --}}
+            @php
+                $bars = $dailyChart['bars'];
+                $maxSep = $dailyChart['maxSep'];
+                $maxInacbg = $dailyChart['maxInacbg'];
+                $targetHeightPct = $dailyChart['targetHeightPct'];
+            @endphp
             <div
                 class="hidden sm:flex flex-col justify-between text-right text-xs text-muted tabular-nums pb-6 pr-1 shrink-0">
-                <span>1.800</span>
-                <span>1.200</span>
-                <span>600</span>
+                <span>{{ number_format($maxSep, 0, ',', '.') }}</span>
+                <span>{{ number_format((int) round($maxSep * 2 / 3), 0, ',', '.') }}</span>
+                <span>{{ number_format((int) round($maxSep / 3), 0, ',', '.') }}</span>
                 <span>0</span>
             </div>
 
@@ -54,7 +60,7 @@
                 </div>
 
                 {{-- Target 1 M Line --}}
-                <div class="absolute inset-x-0 bottom-6 pointer-events-none" style="height: 71.4%;" aria-hidden="true">
+                <div class="absolute inset-x-0 bottom-6 pointer-events-none" style="height: {{ $targetHeightPct }}%;" aria-hidden="true">
                     <div class="border-t-2 border-dashed border-on-blush w-full relative">
                         <span
                             class="absolute right-0 -top-5 rounded bg-blush text-on-blush px-2 py-0.5 text-xs font-bold">
@@ -65,8 +71,8 @@
 
                 {{-- 31-Day Bars --}}
                 <div id="daily-bars-grid" class="relative z-10 grid gap-1 items-end h-56 pb-6"
-                    style="grid-template-columns: repeat({{ count($dailyChart) }}, minmax(0, 1fr));">
-                    @foreach ($dailyChart as $bar)
+                    style="grid-template-columns: repeat({{ count($bars) }}, minmax(0, 1fr));">
+                    @foreach ($bars as $bar)
                         <div class="daily-bar-group flex flex-col items-center h-full justify-end group cursor-pointer"
                             data-day="{{ $bar['dataDay'] }}" data-sep="{{ $bar['sep'] }}"
                             data-inacbg="{{ $bar['inacbg'] }}">
@@ -96,9 +102,9 @@
             {{-- Right Y-Axis (INACBG Rupiah) --}}
             <div
                 class="hidden sm:flex flex-col justify-between text-left text-xs text-muted tabular-nums pb-6 pl-1 shrink-0">
-                <span>Rp 1,4 M</span>
-                <span>Rp 900 Jt</span>
-                <span>Rp 450 Jt</span>
+                <span>Rp {{ number_format($maxInacbg / 1000000000, 1, ',', '.') }} M</span>
+                <span>Rp {{ number_format(($maxInacbg * 2 / 3) / 1000000, 0, ',', '.') }} Jt</span>
+                <span>Rp {{ number_format(($maxInacbg / 3) / 1000000, 0, ',', '.') }} Jt</span>
                 <span>Rp 0</span>
             </div>
         </div>

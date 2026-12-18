@@ -25,8 +25,8 @@
                         <td class="py-3 px-4 text-right text-ink">{{ $row['belumDiterima'] }}</td>
                         <td class="py-3 px-4 text-right text-ink">{{ $row['berkasFinal'] }}</td>
                         <td class="py-3 px-4 text-right font-bold text-ink">{{ $row['nominalFinal'] }}</td>
-                        <td class="py-3 px-4 text-right text-muted">{{ $row['belumFinal'] }}</td>
-                        <td class="py-3 pl-4 text-right text-muted">{{ $row['nominalBelumFinal'] }}</td>
+                        <td class="py-3 px-4 text-right text-ink">{{ $row['belumFinal'] }}</td>
+                        <td class="py-3 pl-4 text-right font-semibold text-ink">{{ $row['nominalBelumFinal'] }}</td>
                     </tr>
                 @endforeach
 

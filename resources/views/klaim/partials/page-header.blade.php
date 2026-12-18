@@ -2,7 +2,7 @@
     <div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ringkasan Klaim &amp; INACBG</h1>
         <p class="text-xs sm:text-sm text-muted mt-0.5">
-            Periode {{ $periodLabel }} &middot; Layanan: {{ $filters['jenis'] }} &middot; Unit: {{ $filters['unit'] }}
+            Periode {{ $periodLabel }} &middot; Layanan: {{ $filters['jenisLabel'] }} &middot; Unit: {{ $filters['unitLabel'] }}
         </p>
     </div>
 

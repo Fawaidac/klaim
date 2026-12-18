@@ -16,7 +16,7 @@
                     :value="$step['value']"
                     :percentage-text="$step['percentageText']"
                     :value-class="$step['valueClass']"
-                    :width-class="$step['widthClass']"
+                    :width-percent="$step['widthPercent']"
                     :bar-color="$step['barColor']"
                 />
             @endforeach
@@ -27,8 +27,8 @@
                 Belum Diterima IPKBPK ({{ number_format($pipeline['pending']['total'], 0, ',', '.') }} kasus):
             </span>
             <div class="flex items-center gap-4 tabular-nums">
-                <span>RANAP: <strong class="text-ink">{{ $pipeline['pending']['ranap'] }}</strong></span>
-                <span>RAJAL: <strong class="text-ink">{{ $pipeline['pending']['rajal'] }}</strong></span>
+                <span>RANAP: <strong class="text-ink">{{ number_format($pipeline['pending']['ranap'], 0, ',', '.') }}</strong></span>
+                <span>RAJAL: <strong class="text-ink">{{ number_format($pipeline['pending']['rajal'], 0, ',', '.') }}</strong></span>
             </div>
         </div>
     </x-card>
@@ -49,7 +49,7 @@
                     </div>
                     <p class="text-xl font-extrabold text-ink tabular-nums">{{ $item['amount'] }}</p>
                     <div class="w-full h-1.5 rounded-full bg-card overflow-hidden mt-1">
-                        <div class="h-full {{ $item['barClass'] }} {{ $item['widthClass'] }}"></div>
+                        <div class="h-full {{ $item['barClass'] }}" style="width: {{ $item['widthPercent'] }}%;"></div>
                     </div>
                     <span class="text-xs {{ $item['textClass'] }}">{{ $item['percentageLabel'] }}</span>
                 </div>

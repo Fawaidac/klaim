@@ -62,6 +62,27 @@ return [
             ]) : [],
         ],
 
+        'billing' => [
+            'driver' => 'mysql',
+            'url' => env('DB_BILLING_URL'),
+            'host' => env('DB_BILLING_HOST', '127.0.0.1'),
+            'port' => env('DB_BILLING_PORT', '3306'),
+            'database' => env('DB_BILLING_DATABASE', 'db_rsd_soebandi_billing'),
+            'username' => env('DB_BILLING_USERNAME', 'root'),
+            'password' => env('DB_BILLING_PASSWORD', ''),
+            'unix_socket' => env('DB_BILLING_SOCKET', ''),
+            'charset' => env('DB_BILLING_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_BILLING_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => false,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                PDO::ATTR_TIMEOUT => (int) env('DB_BILLING_TIMEOUT', 5),
+            ]) : [],
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

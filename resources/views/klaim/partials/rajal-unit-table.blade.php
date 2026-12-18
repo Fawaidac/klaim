@@ -22,7 +22,7 @@
                 </tr>
             </thead>
             <tbody id="tbody-sep-krs-rajal" class="divide-y divide-border-soft">
-                @foreach ($rajalUnits as $index => $item)
+                @forelse ($rajalUnits as $index => $item)
                     @php
                         $pct = $item['pct'];
                         $barClass = $pct >= 90 ? 'bg-accent' : ($pct >= 70 ? 'bg-accent-soft' : 'bg-plum-dark');
@@ -49,13 +49,19 @@
                             </div>
                         </td>
                         <td class="py-2.5 px-3 text-center">
-                            <button type="button" data-unit="{{ $item['unit'] }}"
+                            <button type="button" data-unit="{{ $item['unit'] }}" data-kode-poli="{{ $item['kodePoli'] }}"
                                 class="btn-dl-unit inline-flex items-center gap-1 rounded-lg border border-border-soft bg-card px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-blush hover:text-on-blush hover:border-accent-soft transition-colors">
                                 Download Excel
                             </button>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="8" class="py-6 px-3 text-center text-muted">
+                            Tidak ada data SEP KRS Rawat Jalan untuk periode dan filter yang dipilih.
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
