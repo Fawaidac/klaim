@@ -70,6 +70,7 @@
                 { text: ' atau kronologi keluhan pasien.' },
             ],
             quickPrompts: [
+                { label: 'Tidak ada', value: 'Tidak ada' },
                 { label: 'Tidak sadar sejak pagi', value: 'Pasien datang dengan keluhan tidak sadar sejak pagi' },
                 { label: 'Demam 3 hari memberat', value: 'Demam tinggi sejak 3 hari lalu disertai batuk berdahak' },
             ],
@@ -341,6 +342,14 @@
         }
     }
 
+    function formatRupiahDot(amount) {
+        const numeric = Number(amount);
+        if (!Number.isFinite(numeric)) {
+            return '-';
+        }
+        return `Rp. ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(numeric)}`;
+    }
+
     function buildCopyableChipsSection(titleText, items, chipClass, emptyText) {
         const list = Array.isArray(items) ? items : [];
         if (list.length === 0 && !emptyText) {
@@ -552,31 +561,28 @@
             refs.forEach(function (ref) {
                 const refItem = document.createElement('div');
                 refItem.className =
-                    'rounded-lg bg-card border border-border-soft px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]';
+                    'rounded-lg bg-card border border-border-soft px-2.5 py-2 flex flex-col gap-1.5 text-[11px]';
 
-                const leftInfo = document.createElement('div');
-                leftInfo.className = 'min-w-0';
+                // Header row: Kunjungan #ID + jnsrawat badge on left, similarity on right
+                const refTop = document.createElement('div');
+                refTop.className = 'flex items-center justify-between gap-2';
+
+                const topLeft = document.createElement('div');
+                topLeft.className = 'flex items-center gap-1.5 flex-wrap min-w-0';
 
                 const idEl = document.createElement('span');
-                idEl.className = 'font-mono text-[10px] text-muted block';
+                idEl.className = 'font-mono text-[10px] text-muted';
                 idEl.textContent = `Kunjungan #${ref.kunjungan_id ?? '-'}`;
+                topLeft.appendChild(idEl);
 
-                const rawEl = document.createElement('span');
-                rawEl.className = 'font-mono font-semibold text-ink break-all block';
-                rawEl.textContent = `ICD-10: ${ref.diagnosa_raw ?? '-'}`;
-
-                leftInfo.appendChild(idEl);
-                leftInfo.appendChild(rawEl);
-
-                const procText = ref.procedure_raw
-                    || (Array.isArray(ref.procedure_tindakan) && ref.procedure_tindakan.length > 0
-                        ? ref.procedure_tindakan.join('#')
-                        : '');
-                if (procText) {
-                    const procEl = document.createElement('span');
-                    procEl.className = 'font-mono text-[10px] text-on-ice-mint break-all block mt-0.5';
-                    procEl.textContent = `ICD-9: ${procText}`;
-                    leftInfo.appendChild(procEl);
+                if (ref.jnsrawat) {
+                    const isRanap = String(ref.jnsrawat).toLowerCase().includes('inap');
+                    const jenisBadge = document.createElement('span');
+                    jenisBadge.className = isRanap
+                        ? 'rounded-full bg-blush text-on-blush px-2 py-0.5 text-[10px] font-bold'
+                        : 'rounded-full bg-ice-mint text-on-ice-mint px-2 py-0.5 text-[10px] font-bold';
+                    jenisBadge.textContent = String(ref.jnsrawat);
+                    topLeft.appendChild(jenisBadge);
                 }
 
                 const simEl = document.createElement('span');
@@ -585,8 +591,50 @@
                 simEl.textContent =
                     typeof ref.similarity === 'number' ? `${(ref.similarity * 100).toFixed(1)}%` : '-';
 
-                refItem.appendChild(leftInfo);
-                refItem.appendChild(simEl);
+                refTop.appendChild(topLeft);
+                refTop.appendChild(simEl);
+                refItem.appendChild(refTop);
+
+                // Codes info (ICD-10 & ICD-9)
+                const codesWrap = document.createElement('div');
+                codesWrap.className = 'min-w-0 flex flex-col gap-0.5';
+
+                const rawEl = document.createElement('span');
+                rawEl.className = 'font-mono font-semibold text-ink break-all';
+                rawEl.textContent = `ICD-10: ${ref.diagnosa_raw ?? '-'}`;
+                codesWrap.appendChild(rawEl);
+
+                const procText = ref.procedure_raw
+                    || (Array.isArray(ref.procedure_tindakan) && ref.procedure_tindakan.length > 0
+                        ? ref.procedure_tindakan.join('#')
+                        : '');
+                if (procText) {
+                    const procEl = document.createElement('span');
+                    procEl.className = 'font-mono text-[10px] text-on-ice-mint break-all';
+                    procEl.textContent = `ICD-9: ${procText}`;
+                    codesWrap.appendChild(procEl);
+                }
+                refItem.appendChild(codesWrap);
+
+                // Footer row: Total Klaim
+                if (ref.total_klaim !== undefined && ref.total_klaim !== null) {
+                    const klaimRow = document.createElement('div');
+                    klaimRow.className =
+                        'pt-1 border-t border-border-soft/70 flex items-center justify-between gap-2 text-[10px]';
+
+                    const klaimLabel = document.createElement('span');
+                    klaimLabel.className = 'text-muted font-medium';
+                    klaimLabel.textContent = 'Total Klaim';
+
+                    const klaimValue = document.createElement('span');
+                    klaimValue.className = 'font-mono font-bold text-ink tabular-nums';
+                    klaimValue.textContent = formatRupiahDot(ref.total_klaim);
+
+                    klaimRow.appendChild(klaimLabel);
+                    klaimRow.appendChild(klaimValue);
+                    refItem.appendChild(klaimRow);
+                }
+
                 refList.appendChild(refItem);
             });
 

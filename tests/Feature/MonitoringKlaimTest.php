@@ -182,6 +182,8 @@ class MonitoringKlaimTest extends TestCase
                         'diagnosa_raw' => 'I61.9#I10#G81.9',
                         'procedure_raw' => '93.39#93.18#87.03',
                         'procedure_tindakan' => ['93.39', '93.18', '87.03'],
+                        'total_klaim' => 5822600,
+                        'jnsrawat' => 'R.Inap',
                         'similarity' => 0.5629,
                     ],
                 ],
@@ -205,6 +207,8 @@ class MonitoringKlaimTest extends TestCase
             ->assertJsonPath('diagnosa_primer.kode', 'I61.9')
             ->assertJsonPath('kandidat_prosedur.0', '87.03')
             ->assertJsonPath('referensi_kasus.0.procedure_raw', '93.39#93.18#87.03')
+            ->assertJsonPath('referensi_kasus.0.total_klaim', 5822600)
+            ->assertJsonPath('referensi_kasus.0.jnsrawat', 'R.Inap')
             ->assertJsonPath('source', 'llm');
 
         Http::assertSent(function (HttpClientRequest $request) use ($payload): bool {
