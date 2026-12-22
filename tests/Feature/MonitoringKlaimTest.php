@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Services\MonitoringKlaimService;
+use Illuminate\Http\Client\Request as HttpClientRequest;
+use Illuminate\Support\Facades\Http;
 use Mockery\MockInterface;
 use Tests\TestCase;
 
@@ -46,6 +48,10 @@ class MonitoringKlaimTest extends TestCase
         $response->assertSee('btn-tampilkan-spinner');
         $response->assertSee('filter-loading-overlay');
         $response->assertSee('chatbot-widget');
+        $response->assertSee('Asisten ICD-10 (Soesie)');
+        $response->assertSee('btn-reset-chatbot');
+        $response->assertSee('data-diagnose-url=', false);
+        $response->assertSee('data-csrf=', false);
     }
 
     public function test_klaim_data_endpoint_returns_legacy_compatible_json(): void
@@ -139,5 +145,96 @@ class MonitoringKlaimTest extends TestCase
         $response->assertSee('LAPORAN BELUM DITERIMA IPKBPK');
         $response->assertSee("'1301R0011226V000001", false);
         $response->assertSee('PASIEN UJI');
+    }
+
+    public function test_diagnosa_ai_validates_required_fields(): void
+    {
+        $response = $this->postJson('/api/klaim/diagnosa-ai', [
+            'session_id' => 'cek-01',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'keluhan_utama',
+                'riwayat_penyakit_dahulu',
+                'riwayat_penyakit_sekarang',
+            ]);
+    }
+
+    public function test_diagnosa_ai_proxies_payload_to_ml_service(): void
+    {
+        config()->set('services.ml_diagnosa.url', 'http://127.0.0.1:8001');
+
+        Http::fake([
+            'http://127.0.0.1:8001/api/v1/diagnose' => Http::response([
+                'session_id' => 'cek-02',
+                'source' => 'llm',
+                'is_uncertain' => true,
+                'confidence' => 0.2728,
+                'margin' => 0.1371,
+                'latency_ms' => 7797,
+                'diagnosa_primer' => ['kode' => 'I61.9', 'sumber' => 'llm'],
+                'kandidat_sekunder' => ['I10', 'G81.9'],
+                'kandidat_prosedur' => ['87.03', '90.59', '87.44', '89.52'],
+                'referensi_kasus' => [
+                    [
+                        'kunjungan_id' => '1809612',
+                        'diagnosa_raw' => 'I61.9#I10#G81.9',
+                        'procedure_raw' => '93.39#93.18#87.03',
+                        'procedure_tindakan' => ['93.39', '93.18', '87.03'],
+                        'similarity' => 0.5629,
+                    ],
+                ],
+                'catatan_klinis' => 'Catatan test',
+                'narasi' => 'Narasi test',
+                'disclaimer' => 'Disclaimer test',
+            ], 200),
+        ]);
+
+        $payload = [
+            'session_id' => 'cek-02',
+            'keluhan_utama' => 'Penurunan kesadaran',
+            'riwayat_penyakit_dahulu' => 'HT tidak terkontrol',
+            'riwayat_penyakit_sekarang' => 'Pasien tidak sadar sejak pagi',
+        ];
+
+        $response = $this->postJson('/api/klaim/diagnosa-ai', $payload);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('session_id', 'cek-02')
+            ->assertJsonPath('diagnosa_primer.kode', 'I61.9')
+            ->assertJsonPath('kandidat_prosedur.0', '87.03')
+            ->assertJsonPath('referensi_kasus.0.procedure_raw', '93.39#93.18#87.03')
+            ->assertJsonPath('source', 'llm');
+
+        Http::assertSent(function (HttpClientRequest $request) use ($payload): bool {
+            return $request->url() === 'http://127.0.0.1:8001/api/v1/diagnose'
+                && $request->method() === 'POST'
+                && $request['session_id'] === $payload['session_id']
+                && $request['keluhan_utama'] === $payload['keluhan_utama']
+                && $request['riwayat_penyakit_dahulu'] === $payload['riwayat_penyakit_dahulu']
+                && $request['riwayat_penyakit_sekarang'] === $payload['riwayat_penyakit_sekarang'];
+        });
+    }
+
+    public function test_diagnosa_ai_forwards_upstream_error_status(): void
+    {
+        config()->set('services.ml_diagnosa.url', 'http://127.0.0.1:8001');
+
+        Http::fake([
+            'http://127.0.0.1:8001/api/v1/diagnose' => Http::response([
+                'message' => 'Model unavailable',
+            ], 503),
+        ]);
+
+        $response = $this->postJson('/api/klaim/diagnosa-ai', [
+            'session_id' => 'cek-03',
+            'keluhan_utama' => 'Demam',
+            'riwayat_penyakit_dahulu' => 'Tidak ada',
+            'riwayat_penyakit_sekarang' => 'Demam 3 hari',
+        ]);
+
+        $response->assertStatus(503)
+            ->assertJsonPath('message', 'Model unavailable');
     }
 }

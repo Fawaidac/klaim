@@ -10,3 +10,5 @@ Route::prefix('klaim')->name('klaim.')->group(function () {
     Route::get('/units', [MonitoringKlaimController::class, 'units'])->name('units');
     Route::get('/export-excel', [MonitoringKlaimController::class, 'exportExcel'])->name('export-excel');
 });
+
+Route::post('/api/klaim/diagnosa-ai', [MonitoringKlaimController::class, 'diagnosaAi'])->name('klaim.diagnosa-ai');

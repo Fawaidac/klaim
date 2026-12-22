@@ -57,5 +57,5 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('js/monitoring-klaim.js') }}" defer></script>
+    <script src="{{ asset('js/monitoring-klaim.js') }}?v={{ filemtime(public_path('js/monitoring-klaim.js')) }}" defer></script>
 @endpush

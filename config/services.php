@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'ml_diagnosa' => [
+        'url' => rtrim((string) env('ML_DIAGNOSA_URL', 'http://127.0.0.1:8001'), '/'),
+    ],
+
 ];

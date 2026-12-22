@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\MonitoringKlaimService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
@@ -148,5 +150,56 @@ class MonitoringKlaimController extends Controller
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
+    }
+
+    public function diagnosaAi(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'session_id' => ['required', 'string', 'max:100'],
+            'keluhan_utama' => ['required', 'string', 'max:2000'],
+            'riwayat_penyakit_dahulu' => ['required', 'string', 'max:2000'],
+            'riwayat_penyakit_sekarang' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $baseUrl = rtrim((string) config('services.ml_diagnosa.url', 'http://127.0.0.1:8001'), '/');
+        $endpoint = $baseUrl . '/api/v1/diagnose';
+
+        try {
+            $upstream = Http::timeout(45)
+                ->acceptJson()
+                ->asJson()
+                ->post($endpoint, $validated);
+
+            $payload = $upstream->json();
+
+            if ($upstream->successful()) {
+                return response()->json(is_array($payload) ? $payload : [], $upstream->status());
+            }
+
+            return response()->json(
+                is_array($payload) ? $payload : ['message' => 'Layanan AI mengembalikan status error.'],
+                $upstream->status()
+            );
+        } catch (ConnectionException $exception) {
+            Log::warning('Koneksi ke layanan ML Diagnosa gagal atau timeout.', [
+                'endpoint' => $endpoint,
+                'session_id' => $validated['session_id'],
+                'message' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Koneksi ke server Asisten ICD-10 (Soesie) gagal atau melebihi batas waktu.',
+            ], 504);
+        } catch (Throwable $exception) {
+            Log::error('Kesalahan tidak terduga saat memanggil layanan ML Diagnosa.', [
+                'endpoint' => $endpoint,
+                'session_id' => $validated['session_id'],
+                'message' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan internal saat menghubungi Asisten ICD-10 (Soesie).',
+            ], 502);
+        }
     }
 }
